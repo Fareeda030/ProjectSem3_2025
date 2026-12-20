@@ -6,6 +6,7 @@
     python3 main.py             # record a row every 30 min, until Ctrl+C
     python3 main.py --simulate  # no hardware: synthetic readings
     python3 main.py --offline   # skip the weather API (no network)
+    python3 main.py --interval 1   # 1 minute instead of 30 (for a short test)
 
 Wiring: probe VCC -> 3.3V, GND -> GND, AO -> ADS1115 A0
         ADS1115 VDD -> 3.3V, GND -> GND, SDA -> GPIO2, SCL -> GPIO3, ADDR -> GND
@@ -25,8 +26,8 @@ BUS = 1
 ADDR = 0x48
 CHANNEL = 0                 # A0
 FULL_SCALE = 4.096          # ADS1115 gain range, volts
-DRY = 3.29
-WET = 1.00
+DRY = 3.29                  # probe in air   -> 0 %
+WET = 1.00                  # probe in water -> 100 %
 INTERVAL = 30 * 60          # seconds between readings
 LAT, LON = 32.20, 118.72    # site coordinates for the weather service
 CSV_PATH = Path(__file__).resolve().parent / "data" / "raw.csv"
@@ -135,6 +136,13 @@ def main():
     simulate = "--simulate" in args
     offline = "--offline" in args
 
+    interval_minutes = 30
+    if "--interval" in args:
+        interval_minutes = int(args[args.index("--interval") + 1])
+        if interval_minutes <= 0:
+            interval_minutes = 30
+    interval = interval_minutes * 60
+
     if simulate:
         bus = FakeBus()
     else:
@@ -159,9 +167,9 @@ def main():
             show(row)
             if "--once" in args:
                 break
-            print("Waiting 30 minutes for next reading...", flush=True)
+            print("Waiting %d minutes for next reading..." % interval_minutes, flush=True)
             now = time.time()
-            time.sleep((math.floor(now / INTERVAL) + 1) * INTERVAL - now)
+            time.sleep((math.floor(now / interval) + 1) * interval - now)
     except KeyboardInterrupt:
         print("\nProgram stopped manually. Data has been safely saved.")
 

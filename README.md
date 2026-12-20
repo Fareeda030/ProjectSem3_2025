@@ -29,7 +29,10 @@ The ADS1115 is needed because the Raspberry Pi has no analog input.
 
 ## Usage
 
-python3 main.py --check    # check the wiring
-python3 main.py --once     # record one row
-python3 main.py            # record a row every 30 minutes
-python3 main.py --simulate # test without hardware
+```bash
+python3 main.py --check      # check the wiring
+python3 main.py --once       # record one row
+python3 main.py              # record a row every 30 minutes
+python3 main.py --interval 1 # 1 minute interval, for a short test
+python3 main.py --simulate   # test without hardware
+```
